@@ -1779,7 +1779,7 @@ def git_items( directory, submodules=False):
     if submodules:
         command += ' --recurse-submodules'
     log1(f'Running {command=}')
-    text = subprocess.check_output( command, shell=True)
+    text = subprocess.check_output( command, shell=False)
     ret = []
     for path in text.decode('utf8').strip().split( '\n'):
         path2 = os.path.join(directory, path)
@@ -1833,8 +1833,7 @@ def run( command, capture=False, check=1, verbose=1):
     command2 = sep.join( lines)
     cp = subprocess.run(
             command2,
-            shell=True,
-            stdout=subprocess.PIPE if capture else None,
+            shell=False, stdout=subprocess.PIPE if capture else None,
             stderr=subprocess.STDOUT if capture else None,
             check=check,
             encoding='utf8',

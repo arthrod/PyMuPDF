@@ -242,8 +242,7 @@ def _git_get_branch( directory):
     log( f'Running: {command}')
     p = subprocess.run(
             command,
-            shell=True,
-            check=False,
+            shell=False, check=False,
             text=True,
             stdout=subprocess.PIPE,
             )
@@ -704,7 +703,7 @@ def build_mupdf_windows( mupdf_local, build_type, overwrite_config):
         log( f'PYMUPDF_SETUP_MUPDF_REBUILD is "0" so not building MuPDF; would have run: {command}')
     else:
         log( f'Building MuPDF by running: {command}')
-        subprocess.run( command, shell=True, check=True)
+        subprocess.run( command, shell=False, check=True)
         log( f'Finished building mupdf.')
     
     return windows_build_dir
@@ -820,7 +819,7 @@ def build_mupdf_unix( mupdf_local, build_type, overwrite_config):
         log( f'PYMUPDF_SETUP_MUPDF_REBUILD is "0" so not building MuPDF; would have run: {command}')
     else:
         log( f'Building MuPDF by running: {command}')
-        subprocess.run( command, shell=True, check=True)
+        subprocess.run( command, shell=False, check=True)
         log( f'Finished building mupdf.')
     
     return unix_build_dir
