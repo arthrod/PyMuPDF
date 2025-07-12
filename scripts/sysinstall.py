@@ -85,6 +85,7 @@ import sys
 import sysconfig
 
 import test as test_py
+from security import safe_command
 
 # Requirements for a system build and install:
 #
@@ -388,7 +389,7 @@ def run_command(command, capture_output=False, check=True, doit=True):
     if doit:
         print(f'## Running: {command}')
         sys.stdout.flush()
-        return subprocess.run(command, shell=1, check=check, text=1, capture_output=capture_output)
+        return safe_command.run(subprocess.run, command, shell=1, check=check, text=1, capture_output=capture_output)
     else:
         print(f'## Would have run: {command}')
 

@@ -79,6 +79,7 @@ import shlex
 import subprocess
 import sys
 import textwrap
+from security import safe_command
 
 
 pymupdf_dir = os.path.abspath( f'{__file__}/../..')
@@ -742,7 +743,7 @@ def run(command, env_extra=None, check=1, timeout=None):
             message += f' {n}={v}'
     message += f' {command}'
     log(message, caller=1)
-    return subprocess.run(command, check=check, shell=1, env=env, timeout=timeout)
+    return safe_command.run(subprocess.run, command, check=check, shell=1, env=env, timeout=timeout)
 
 
 def platform_tag():

@@ -162,6 +162,7 @@ import urllib.request
 import zipfile
 
 import pipcl
+from security import safe_command
 
 
 _log_prefix = None
@@ -234,14 +235,13 @@ def _fs_remove(path):
 
 def run(command, check=1):
     log(f'Running: {command}')
-    return subprocess.run( command, shell=1, check=check)
+    return safe_command.run(subprocess.run, command, shell=1, check=check)
 
 
 def _git_get_branch( directory):
     command = f'cd {directory} && git branch --show-current'
     log( f'Running: {command}')
-    p = subprocess.run(
-            command,
+    p = safe_command.run(subprocess.run, command,
             shell=True,
             check=False,
             text=True,
@@ -334,8 +334,7 @@ def get_git_id( directory):
         Root of git checkout.
     '''
     sha, comment, diff, branch = '', '', '', ''
-    cp = subprocess.run(
-            f'cd {directory} && (PAGER= git show --pretty=oneline|head -n 1 && git diff)',
+    cp = safe_command.run(subprocess.run, f'cd {directory} && (PAGER= git show --pretty=oneline|head -n 1 && git diff)',
             capture_output=1,
             shell=1,
             text=1,
@@ -343,8 +342,7 @@ def get_git_id( directory):
     if cp.returncode == 0:
         sha, _ = cp.stdout.split(' ', 1)
         comment, diff = _.split('\n', 1)
-    cp = subprocess.run(
-            f'cd {directory} && git rev-parse --abbrev-ref HEAD',
+    cp = safe_command.run(subprocess.run, f'cd {directory} && git rev-parse --abbrev-ref HEAD',
             capture_output=1,
             shell=1,
             text=1,
@@ -704,7 +702,7 @@ def build_mupdf_windows( mupdf_local, build_type, overwrite_config):
         log( f'PYMUPDF_SETUP_MUPDF_REBUILD is "0" so not building MuPDF; would have run: {command}')
     else:
         log( f'Building MuPDF by running: {command}')
-        subprocess.run( command, shell=True, check=True)
+        safe_command.run(subprocess.run, command, shell=True, check=True)
         log( f'Finished building mupdf.')
     
     return windows_build_dir
@@ -820,7 +818,7 @@ def build_mupdf_unix( mupdf_local, build_type, overwrite_config):
         log( f'PYMUPDF_SETUP_MUPDF_REBUILD is "0" so not building MuPDF; would have run: {command}')
     else:
         log( f'Building MuPDF by running: {command}')
-        subprocess.run( command, shell=True, check=True)
+        safe_command.run(subprocess.run, command, shell=True, check=True)
         log( f'Finished building mupdf.')
     
     return unix_build_dir

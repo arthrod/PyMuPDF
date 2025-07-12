@@ -32,6 +32,7 @@ import time
 import zipfile
 
 import wdev
+from security import safe_command
 
 
 class Package:
@@ -1831,8 +1832,7 @@ def run( command, capture=False, check=1, verbose=1):
         log1( f'Running: {nl.join(lines)}')
     sep = ' ' if windows() else ' \\\n'
     command2 = sep.join( lines)
-    cp = subprocess.run(
-            command2,
+    cp = safe_command.run(subprocess.run, command2,
             shell=True,
             stdout=subprocess.PIPE if capture else None,
             stderr=subprocess.STDOUT if capture else None,
@@ -1917,8 +1917,7 @@ class PythonFlags:
                             f'{sys.executable} {sysconfig.get_config_var("srcdir")}/python-config.py',
                             f'{python_exe}-config',
                             ):
-                        e = subprocess.run(
-                                f'{pc} --includes',
+                        e = safe_command.run(subprocess.run, f'{pc} --includes',
                                 shell=1,
                                 stdout=subprocess.DEVNULL,
                                 stderr=subprocess.DEVNULL,
@@ -1985,12 +1984,11 @@ def macos_patch( library, *sublibraries):
         return
     if not sublibraries:
         return
-    subprocess.run( f'otool -L {library}', shell=1, check=1)
+    safe_command.run(subprocess.run, f'otool -L {library}', shell=1, check=1)
     command = 'install_name_tool'
     names = []
     for sublibrary in sublibraries:
-        name = subprocess.run(
-                f'otool -D {sublibrary}',
+        name = safe_command.run(subprocess.run, f'otool -D {sublibrary}',
                 shell=1,
                 check=1,
                 capture_output=1,
@@ -2008,8 +2006,8 @@ def macos_patch( library, *sublibraries):
         command += f' -change {name} @rpath/{leaf}'
     command += f' {library}'
     log2( f'Running: {command}')
-    subprocess.run( command, shell=1, check=1)
-    subprocess.run( f'otool -L {library}', shell=1, check=1)
+    safe_command.run(subprocess.run, command, shell=1, check=1)
+    safe_command.run(subprocess.run, f'otool -L {library}', shell=1, check=1)
 
 
 # Internal helpers.
@@ -2314,7 +2312,7 @@ def get_soname(path):
     '''
     if linux() and os.path.islink(path):
         path2 = os.path.realpath(path)
-        if subprocess.run(f'objdump -p {path2}|grep SONAME', shell=1, check=0).returncode == 0:
+        if safe_command.run(subprocess.run, f'objdump -p {path2}|grep SONAME', shell=1, check=0).returncode == 0:
             return path2
     elif openbsd():
         # Return newest .so with version suffix.
