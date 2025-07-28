@@ -283,7 +283,7 @@ class WindowsPython:
             command = 'py -0p'
             if verbose:
                 _log(f'{cpu=} {version=}: Running: {command}')
-            text = subprocess.check_output( command, shell=True, text=True)
+            text = subprocess.check_output( command, shell=False, text=True)
             for line in text.split('\n'):
                 #_log( f'    {line}')
                 if m := re.match( '^ *-V:([0-9.]+)(-32)? ([*])? +(.+)$', line):
@@ -319,7 +319,7 @@ class WindowsPython:
                 self.cpu = cpu
                 command = f'{self.path} -c "import sysconfig; print(sysconfig.get_path(\'include\'))"'
                 _log(f'Finding Python include path by running {command=}.')
-                self.include = subprocess.check_output(command, shell=True, text=True).strip()
+                self.include = subprocess.check_output(command, shell=False, text=True).strip()
                 _log(f'Python include path is {self.include=}.')
                 #_log( f'pipcl.py:WindowsPython():\n{self.description_ml("    ")}')
                 break
