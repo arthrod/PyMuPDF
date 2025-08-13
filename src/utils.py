@@ -11,6 +11,7 @@ import math
 import os
 import typing
 import weakref
+import secrets
 
 try:
     from . import pymupdf
@@ -5440,10 +5441,8 @@ def subset_fonts(doc: pymupdf.Document, verbose: bool = False, fallback: bool = 
         The prefixed name must be put in the font xref as the "/BaseFont" value
         and in the FontDescriptor object as the '/FontName' value.
         """
-        # The following generates a prefix like 'ABCDEF+'
-        import random
         import string
-        prefix = "".join(random.choices(tuple(string.ascii_uppercase), k=6)) + "+"
+        prefix = "".join(secrets.SystemRandom().choices(tuple(string.ascii_uppercase), k=6)) + "+"
         font_str = doc.xref_object(new_xref, compressed=True)
         font_str = font_str.replace("/BaseFont/", "/BaseFont/" + prefix)
         df = doc.xref_get_key(new_xref, "DescendantFonts")
