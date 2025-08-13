@@ -10,13 +10,13 @@ import io
 import json
 import math
 import os
-import random
 import string
 import tempfile
 import typing
 import warnings
 
 from fitz_old import *
+import secrets
 
 TESSDATA_PREFIX = os.getenv("TESSDATA_PREFIX")
 point_like = "point_like"
@@ -5218,7 +5218,7 @@ def subset_fonts(doc: Document, verbose: bool = False) -> None:
         and in the FontDescriptor object as the '/FontName' value.
         """
         # The following generates a prefix like 'ABCDEF+'
-        prefix = "".join(random.choices(tuple(string.ascii_uppercase), k=6)) + "+"
+        prefix = "".join(secrets.SystemRandom().choices(tuple(string.ascii_uppercase), k=6)) + "+"
         font_str = doc.xref_object(new_xref, compressed=True)
         font_str = font_str.replace("/BaseFont/", "/BaseFont/" + prefix)
         df = doc.xref_get_key(new_xref, "DescendantFonts")
